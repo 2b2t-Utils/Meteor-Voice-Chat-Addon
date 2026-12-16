@@ -1,0 +1,23 @@
+# gradle / build output
+.gradle/
+build/
+out/
+classes/
+bin/
+
+# ide
+.idea/
+*.iml
+*.ipr
+*.iws
+.settings/
+.vscode/
+.classpath
+.project
+
+# os
+*.DS_Store
+Thumbs.db
+
+# fabric run dir
+run/

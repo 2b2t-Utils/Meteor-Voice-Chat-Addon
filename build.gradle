@@ -1,0 +1,18 @@
+plugins {
+    id 'net.fabricmc.fabric-loom-remap' version "${loom_version}" apply false
+    id 'net.fabricmc.fabric-loom' version "${loom_version}" apply false
+}
+
+tasks.register('cleanLibs', Delete) {
+    delete layout.buildDirectory.dir('libs')
+}
+
+tasks.register('build') {
+    group = 'build'
+    description = 'Builds the addon jar for every Minecraft version into build/libs.'
+    dependsOn { subprojects.collect { it.tasks.findByName('collectJar') }.findAll { it != null } }
+}
+
+tasks.register('clean', Delete) {
+    delete layout.buildDirectory
+}

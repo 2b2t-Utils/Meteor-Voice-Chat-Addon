@@ -1,0 +1,13 @@
+pluginManagement {
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        gradlePluginPortal()
+        mavenCentral()
+    }
+}
+
+rootProject.name = '2b2tVC'
+
+['1.21.4', '1.21.11', '26.2', '26.3'].each { mc ->
+    include ":versions:${mc}"
+}

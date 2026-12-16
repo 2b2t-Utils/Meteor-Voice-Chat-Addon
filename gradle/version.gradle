@@ -1,0 +1,71 @@
+// Shared build logic for every versions/<mc> subproject.
+// 1.21.x is obfuscated -> remapping Loom + Mojang mappings. 26.x ships unobfuscated -> plain Loom.
+def remap = pluginManager.hasPlugin('net.fabricmc.fabric-loom-remap')
+def javaVersion = (project.findProperty('java_version') ?: '21') as int
+def mcLabel = project.findProperty('mc_label') ?: project.minecraft_version
+
+version = "${project.mod_version}+mc${mcLabel}"
+group = project.maven_group
+
+base {
+    archivesName = '2b2tVC'
+}
+
+repositories {
+    mavenCentral()
+    maven { name = 'meteor-maven'; url = 'https://maven.meteordev.org/releases' }
+    maven { name = 'meteor-maven-snapshots'; url = 'https://maven.meteordev.org/snapshots' }
+}
+
+// one shared source tree (core/) + this version's own src (its McBridge)
+sourceSets {
+    main {
+        java {
+            srcDir rootProject.file('core/src/main/java')
+        }
+        resources {
+            srcDir rootProject.file('core/src/main/resources')
+        }
+    }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    if (remap) {
+        mappings loom.officialMojangMappings()
+        modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+        modImplementation "meteordevelopment:meteor-client:${project.meteor_version}"
+    } else {
+        implementation "net.fabricmc:fabric-loader:${project.loader_version}"
+        implementation "meteordevelopment:meteor-client:${project.meteor_version}"
+    }
+    // Opus for voice: pure Java (no natives), BSD, bundled jar-in-jar
+    include(implementation("io.github.jaredmdobson:concentus:${project.concentus_version}"))
+}
+
+processResources {
+    def props = [
+            version             : project.version.toString(),
+            minecraft_dependency: project.minecraft_dependency,
+            mc_label            : mcLabel,
+            java_version        : javaVersion
+    ]
+    inputs.properties props
+    filesMatching('fabric.mod.json') {
+        expand props
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = javaVersion
+}
+
+// gather each version's final jar into the root build/libs with a version-tagged name
+tasks.register('collectJar', Copy) {
+    dependsOn ':cleanLibs'
+    def finalJar = tasks.named(remap ? 'remapJar' : 'jar')
+    from finalJar
+    into rootProject.layout.buildDirectory.dir('libs')
+    rename { "2b2tVC-${project.mod_version}-mc${mcLabel}.jar" }
+}
