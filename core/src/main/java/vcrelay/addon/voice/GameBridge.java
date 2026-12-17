@@ -2,6 +2,7 @@ package vcrelay.addon.voice;
 
 import vcrelay.addon.voice.audio.ListenerPose;
 import vcrelay.addon.voice.codec.ControlPayload;
+import vcrelay.addon.voice.relay.ProfileKeys;
 
 import java.util.List;
 import java.util.UUID;
@@ -25,4 +26,6 @@ public interface GameBridge {
 
     /** True while a screen/GUI is open, so held keys don't key the mic while you're typing. */
     boolean screenOpen();
+
+    ProfileKeys profileKeys();
 }
