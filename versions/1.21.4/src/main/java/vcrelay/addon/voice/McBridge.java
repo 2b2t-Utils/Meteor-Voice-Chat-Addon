@@ -1,5 +1,6 @@
 package vcrelay.addon.voice;
 
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
@@ -172,6 +173,14 @@ final class McBridge implements GameBridge {
                 } catch (Exception e) {
                     return false;
                 }
+            }
+
+            @Override
+            public String missingKeyHint() {
+                return FabricLoader.getInstance().isModLoaded("nochatreports")
+                        ? "No Chat Reports is installed and keeps the game from having a chat key: remove it, or allow "
+                        + "chat signing for 2b2t in its settings, then rejoin"
+                        : null;
             }
         };
     }

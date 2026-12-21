@@ -4,6 +4,7 @@ import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import meteordevelopment.meteorclient.commands.Command;
 import meteordevelopment.meteorclient.settings.Setting;
 import meteordevelopment.meteorclient.systems.modules.Modules;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientSuggestionProvider;
 import vcrelay.addon.VcAddon;
 import vcrelay.addon.modules.VoiceChatModule;
@@ -31,6 +32,8 @@ public class VoiceCommand extends Command {
         builder.executes(ctx -> status());
 
         builder.then(literal("status").executes(ctx -> status()));
+
+        builder.then(literal("debug").executes(ctx -> debug()));
 
         builder.then(literal("mute").then(argument("player", word())
                 .executes(ctx -> playerVolume(getString(ctx, "player"), 0))));
@@ -71,6 +74,22 @@ public class VoiceCommand extends Command {
 
     private static VoiceClient voice() {
         return VcAddon.VOICE.client();
+    }
+
+    // why you can or can't be heard, why each player can or can't be heard, and this PC's clock against the relay's
+    private int debug() {
+        if (!module().isActive()) {
+            info("voice chat is off: turn on the VoiceChat module (2b2tVC category)");
+            return SINGLE_SUCCESS;
+        }
+        voice().debug((text, problem) -> Minecraft.getInstance().execute(() -> {
+            if (problem) {
+                error("%s", text);
+            } else {
+                info("%s", text);
+            }
+        }));
+        return SINGLE_SUCCESS;
     }
 
     private int status() {
